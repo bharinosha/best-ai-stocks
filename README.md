@@ -1,3 +1,11 @@
+<p align="center">
+  <a href="https://bharinosha.github.io/best-ai-stocks/">
+    <img src="docs/assets/banner.svg" alt="Best AI Stocks" width="840">
+  </a>
+</p>
+
+<a href="https://bharinosha.github.io/best-ai-stocks/">⬆️ Open the Best AI Stocks website</a>
+
 # Best AI Stocks — Open-Source Ranker
 
 > **Best AI stocks**, ranked on fundamentals, momentum and valuation discipline — one local CLI, no API key.
