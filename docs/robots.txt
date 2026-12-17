@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bharinosha.github.io/best-ai-stocks/sitemap.xml
