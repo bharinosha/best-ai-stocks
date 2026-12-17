@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Best AI Stocks 鈥?Open-Source Ranker &amp; Screener</title>
+  <meta name="description" content="Best AI stocks ranked on fundamentals, momentum and valuation 鈥?open-source Python CLI, no API key." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b12;
+      --bg-elevated: #0d1420;
+      --bg-card: rgba(15, 23, 36, 0.78);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.32);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --accent-glow: rgba(56, 189, 248, 0.16);
+      --radius: 14px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(56, 189, 248, 0.14), transparent 70%),
+        radial-gradient(ellipse 60% 40% at 85% 15%, rgba(16, 185, 129, 0.08), transparent 65%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header / Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 11, 18, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid var(--border-strong);
+      color: var(--accent) !important;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .nav-cta:hover {
+      background: rgba(56, 189, 248, 0.2);
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 84px 0 56px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 22px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      box-shadow: 0 0 10px var(--accent-2);
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 6vw, 4.1rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      margin-bottom: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      max-width: 660px;
+      margin: 0 auto 32px;
+      font-size: 1.12rem;
+      color: var(--text-muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 44px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      border: 1px solid var(--border);
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #04101d;
+      border-color: transparent;
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 36px rgba(56, 189, 248, 0.32);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(148, 163, 184, 0.35);
+      background: #131d2e;
+    }
+
+    /* Terminal Preview */
+    .terminal {
+      max-width: 780px;
+      margin: 0 auto;
+      text-align: left;
+      background: #0a101b;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.06);
+      overflow: hidden;
+    }
+
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      background: rgba(15, 23, 36, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #334155;
+    }
+
+    .dots span:nth-child(1) { background: #ef4444; opacity: 0.8; }
+    .dots span:nth-child(2) { background: #f59e0b; opacity: 0.8; }
+    .dots span:nth-child(3) { background: #10b981; opacity: 0.8; }
+
+    .terminal-title {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+
+    .copy-btn {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .terminal pre {
+      padding: 20px 22px;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      line-height: 1.75;
+      overflow-x: auto;
+      color: #e2e8f0;
+    }
+
+    .prompt { color: var(--accent-2); user-select: none; }
+    .cmd-comment { color: var(--text-dim); }
+    .cmd-flag { color: var(--accent); }
+
+    /* Sections */
+    section { padding: 56px 0; }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+
+    .kicker {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      max-width: 520px;
+      font-size: 0.96rem;
+    }
+
+    /* Factor Weights Grid */
+    .weights-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .weight-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .weight-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .weight-pct {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .weight-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .weight-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    .weight-desc {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    /* Feature Pills */
+    .meta-strip {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .mini-card {
+      background: rgba(13, 20, 32, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .mini-card strong {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .mini-card span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Leaderboard Table */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .table-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 36, 0.85);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .pill-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #6ee7b7;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      font-weight: 600;
+      background: rgba(7, 11, 18, 0.35);
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
+
+    .rank-num {
+      font-family: var(--mono);
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .ticker-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ticker-badge {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent);
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .company-name {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .score-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .score-track {
+      width: 110px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+
+    .score-bar {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+    }
+
+    .tag-tier {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #6ee7b7;
+    }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    details {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      transition: border-color 0.2s ease;
+    }
+
+    details[open] { border-color: var(--border-strong); }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary::after {
+      content: '+';
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    details[open] summary::after { content: '鈭?; }
+
+    details p {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    details code {
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 34px 0 48px;
+      margin-top: 24px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: var(--text-dim);
+    }
+
+    .disclaimer {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    @media (max-width: 900px) {
+      .weights-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .meta-strip { grid-template-columns: 1fr; }
+      .faq-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .nav-links a:not(.nav-cta) { display: none; }
+      .weights-grid { grid-template-columns: 1fr; }
+      .score-track { display: none; }
+      th, td { padding: 12px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-mark">AI</span>
+        <span>best-ai-stocks</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#methodology">Scoring</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://t.me/yyexe" target="_blank" rel="noopener noreferrer" aria-label="Telegram @yyexe" title="Telegram @yyexe" style="display:inline-flex;align-items:center;color:#94a3b8"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21.944 4.112a1.25 1.25 0 0 0-1.355-.202L2.768 11.177a1.15 1.15 0 0 0 .084 2.164l4.53 1.483 1.755 5.458a1.05 1.05 0 0 0 1.737.417l2.548-2.487 4.745 3.495a1.22 1.22 0 0 0 1.918-.723l2.927-15.49a1.25 1.25 0 0 0-.068-1.382ZM18.43 7.64l-8.442 7.56a.55.55 0 0 0-.176.33l-.34 2.707-.948-2.95 9.906-7.647Z"/></svg></a>
+        <a href="#discord" class="nav-social" title="Discord: yyexee (click to copy)" aria-label="Discord: yyexee" onclick="navigator.clipboard&&navigator.clipboard.writeText('yyexee');return false;"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029ZM8.02 15.33c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg></a><a href="https://github.com/best-ai-stocks/best-ai-stocks" class="nav-cta" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Open-Source Python CLI 路 Bundled 16-Name Snapshot 路 Zero API Keys
+        </div>
+        <h1>Best AI Stocks</h1>
+        <p class="hero-sub">
+          Transparent, deterministic US AI equity ranker and screener. Score leading AI infrastructure, semiconductor, and platform names on fundamentals, momentum, and valuation straight from your terminal.
+        </p>
+        <div class="hero-actions">
+          <a href="#quickstart" class="btn btn-primary">Run Quick Start</a>
+          <a href="#leaderboard" class="btn btn-secondary">View Example Output</a>
+        </div>
+
+        <div class="terminal" id="quickstart">
+          <div class="terminal-bar">
+            <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="terminal-title">bash 鈥?best-ai-stocks</span>
+            <button type="button" class="copy-btn" id="copyCmdBtn">Copy</button>
+          </div>
+          <pre id="quickStartCode"><span class="cmd-comment"># Clone the repository and rank the top 10 US AI stocks offline</span>
+<span class="prompt">$ </span>git clone https://github.com/best-ai-stocks/best-ai-stocks.git
+<span class="prompt">$ </span>cd best-ai-stocks
+<span class="prompt">$ </span>python -m best_ai_stocks rank <span class="cmd-flag">--top 10</span></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="methodology">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Deterministic Scoring Model</div>
+            <h2>Four-Factor Composite Breakdown</h2>
+          </div>
+          <p class="section-desc">
+            Every ticker in the bundled 16-name US AI snapshot is normalized and scored from 0 to 100 using fixed, auditable factor weights.
+          </p>
+        </div>
+
+        <div class="weights-grid">
+          <article class="card">
+            <div class="weight-top">
+              <span class="weight-name">Growth</span>
+              <span class="weight-pct">30%</span>
+            </div>
+            <div class="weight-bar"><div class="weight-fill" style="width: 30%;"></div></div>
+            <p class="weight-desc">Revenue expansion, forward demand trajectory, and AI-segment top-line acceleration.</p>
+          </article>
+
+          <article class="card">
+            <div class="weight-top">
+              <span class="weight-name">Profitability</span>
+              <span class="weight-pct">25%</span>
+            </div>
+            <div class="weight-bar"><div class="weight-fill" style="width: 25%;"></div></div>
+            <p class="weight-desc">Operating margin durability, return on invested capital, and free cash flow conversion.</p>
+          </article>
+
+          <article class="card">
+            <div class="weight-top">
+              <span class="weight-name">Momentum</span>
+              <span class="weight-pct">25%</span>
+            </div>
+            <div class="weight-bar"><div class="weight-fill" style="width: 25%;"></div></div>
+            <p class="weight-desc">Multi-horizon relative price strength and trend persistence versus benchmark peers.</p>
+          </article>
+
+          <article class="card">
+            <div class="weight-top">
+              <span class="weight-name">Valuation</span>
+              <span class="weight-pct">20%</span>
+            </div>
+            <div class="weight-bar"><div class="weight-fill" style="width: 20%;"></div></div>
+            <p class="weight-desc">Forward earnings multiples and cash-flow yield adjusted for growth and balance-sheet quality.</p>
+          </article>
+        </div>
+
+        <div class="meta-strip">
+          <div class="mini-card">
+            <div class="mini-icon">16</div>
+            <div>
+              <strong>Bundled 16-Name Snapshot</strong>
+              <span>Curated US AI universe included locally for instant, reproducible runs.</span>
+            </div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-icon">0$</div>
+            <div>
+              <strong>No API Key Required</strong>
+              <span>Works completely offline out of the box with zero external credentials.</span>
+            </div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-icon">CLI</div>
+            <div>
+              <strong>Pure Python Workflow</strong>
+              <span>Inspect scores, customize weights, or pipe JSON/table output into scripts.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="leaderboard">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Sample CLI Output</div>
+            <h2>Example Ranked Leaderboard</h2>
+          </div>
+          <p class="section-desc">
+            Top 5 preview generated from the bundled snapshot via <code>python -m best_ai_stocks rank --top 10</code>.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-header-bar">
+            <span>best_ai_stocks 路 bundled_snapshot (16 US AI tickers)</span>
+            <span class="pill-live"><span class="badge-dot"></span>weights: 30 / 25 / 25 / 20</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Ticker</th>
+                  <th>Composite Score</th>
+                  <th>Focus</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="rank-num">#01</td>
+                  <td>
+                    <div class="ticker-cell">
+                      <span class="ticker-badge">NVDA</span>
+                      <span class="company-name">NVIDIA Corp.</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="score-cell">
+                      <span>85.0</span>
+                      <div class="score-track"><div class="score-bar" style="width: 85%;"></div></div>
+                    </div>
+                  </td>
+                  <td><span class="tag-tier">AI Compute</span></td>
+                </tr>
+                <tr>
+                  <td class="rank-num">#02</td>
+                  <td>
+                    <div class="ticker-cell">
+                      <span class="ticker-badge">AVGO</span>
+                      <span class="company-name">Broadcom Inc.</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="score-cell">
+                      <span>75.0</span>
+                      <div class="score-track"><div class="score-bar" style="width: 75%;"></div></div>
+                    </div>
+                  </td>
+                  <td><span class="tag-tier">Custom Silicon</span></td>
+                </tr>
+                <tr>
+                  <td class="rank-num">#03</td>
+                  <td>
+                    <div class="ticker-cell">
+                      <span class="ticker-badge">TSM</span>
+                      <span class="company-name">Taiwan Semiconductor</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="score-cell">
+                      <span>72.0</span>
+                      <div class="score-track"><div class="score-bar" style="width: 72%;"></div></div>
+                    </div>
+                  </td>
+                  <td><span class="tag-tier">Foundry</span></td>
+                </tr>
+                <tr>
+                  <td class="rank-num">#04</td>
+                  <td>
+                    <div class="ticker-cell">
+                      <span class="ticker-badge">MU</span>
+                      <span class="company-name">Micron Technology</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="score-cell">
+                      <span>71.0</span>
+                      <div class="score-track"><div class="score-bar" style="width: 71%;"></div></div>
+                    </div>
+                  </td>
+                  <td><span class="tag-tier">HBM Memory</span></td>
+                </tr>
+                <tr>
+                  <td class="rank-num">#05</td>
+                  <td>
+                    <div class="ticker-cell">
+                      <span class="ticker-badge">META</span>
+                      <span class="company-name">Meta Platforms</span>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="score-cell">
+                      <span>63.0</span>
+                      <div class="score-track"><div class="score-bar" style="width: 63%;"></div></div>
+                    </div>
+                  </td>
+                  <td><span class="tag-tier">AI Platforms</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="kicker">Documentation</div>
+            <h2>Frequently Asked Questions</h2>
+          </div>
+        </div>
+
+        <div class="faq-grid">
+          <details open>
+            <summary>Do I need any paid market-data API key?</summary>
+            <p>
+              No. <code>best-ai-stocks</code> ships with a bundled 16-name US AI stock snapshot so you can clone, run, and inspect rankings immediately with zero API keys or external network calls.
+            </p>
+          </details>
+
+          <details open>
+            <summary>How is the composite score calculated?</summary>
+            <p>
+              Each stock is scored across four weighted pillars totaling 100%: <strong>Growth (30%)</strong>, <strong>Profitability (25%)</strong>, <strong>Momentum (25%)</strong>, and <strong>Valuation (20%)</strong>.
+            </p>
+          </details>
+
+          <details>
+            <summary>What Python version is required?</summary>
+            <p>
+              Python 3.10+ is recommended. After cloning the repo, run <code>python -m best_ai_stocks rank --top 10</code> from the project root to print the ranked screener table.
+            </p>
+          </details>
+
+          <details>
+            <summary>Can I adjust factor weights or screen fewer names?</summary>
+            <p>
+              Yes. Use CLI flags such as <code>--top 10</code> to limit output rows, or inspect the open-source scoring module to customize factor weights and snapshot inputs for your own research workflow.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>best-ai-stocks 路 Open-Source Python CLI</span>
+      <span class="disclaimer">Educational use only. Not investment advice.</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('copyCmdBtn');
+      const commands = [
+        'git clone https://github.com/best-ai-stocks/best-ai-stocks.git',
+        'cd best-ai-stocks',
+        'python -m best_ai_stocks rank --top 10'
+      ].join('\n');
+
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(commands);
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+        } catch (_) {
+          btn.textContent = 'Select & Copy';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
