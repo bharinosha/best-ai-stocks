@@ -69,3 +69,7 @@ Educational and informational use only. Not investment advice.
 Architecture: `core.py` (pure stdlib) → `__main__.py` (CLI) → `data/` (bundled CSV) → `docs/` (GitHub Pages landing).
 
 Code: https://github.com/bharinosha/best-ai-stocks
+
+## Markets & indices
+
+Ranks US-listed AI stocks from the Nasdaq and NYSE; add your own tickers from the S&P 500, Dow Jones Industrial Average, Russell 2000 or global indices like the Hang Seng Index.
