@@ -73,3 +73,5 @@ Code: https://github.com/bharinosha/best-ai-stocks
 ## Markets & indices
 
 Ranks US-listed AI stocks from the Nasdaq and NYSE; add your own tickers from the S&P 500, Dow Jones Industrial Average, Russell 2000 or global indices like the Hang Seng Index.
+
+<!-- Last updated: 2026-12-18 -->
