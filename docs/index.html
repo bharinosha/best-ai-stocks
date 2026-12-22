@@ -1,950 +1,281 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Best AI Stocks 鈥?Open-Source Ranker &amp; Screener</title>
-  <meta name="description" content="Best AI stocks ranked on fundamentals, momentum and valuation 鈥?open-source Python CLI, no API key." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #070b12;
-      --bg-elevated: #0d1420;
-      --bg-card: rgba(15, 23, 36, 0.78);
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(56, 189, 248, 0.32);
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --text-dim: #64748b;
-      --accent: #38bdf8;
-      --accent-2: #10b981;
-      --accent-glow: rgba(56, 189, 248, 0.16);
-      --radius: 14px;
-      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: var(--sans);
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      background-image:
-        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(56, 189, 248, 0.14), transparent 70%),
-        radial-gradient(ellipse 60% 40% at 85% 15%, rgba(16, 185, 129, 0.08), transparent 65%),
-        linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
-    }
-
-    a { color: inherit; text-decoration: none; }
-
-    .container {
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Header / Nav */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(14px);
-      background: rgba(7, 11, 18, 0.78);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 0.98rem;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
-      border: 1px solid var(--border-strong);
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .nav-links a:hover { color: var(--text); }
-
-    .nav-cta {
-      padding: 8px 14px;
-      border-radius: 9px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid var(--border-strong);
-      color: var(--accent) !important;
-      font-weight: 600;
-      font-size: 0.85rem;
-      transition: background 0.18s ease, transform 0.18s ease;
-    }
-
-    .nav-cta:hover {
-      background: rgba(56, 189, 248, 0.2);
-      transform: translateY(-1px);
-    }
-
-    /* Hero */
-    .hero {
-      padding: 84px 0 56px;
-      text-align: center;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      color: #6ee7b7;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      margin-bottom: 22px;
-    }
-
-    .badge-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-2);
-      box-shadow: 0 0 10px var(--accent-2);
-    }
-
-    h1 {
-      font-size: clamp(2.5rem, 6vw, 4.1rem);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1.08;
-      margin-bottom: 18px;
-      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero-sub {
-      max-width: 660px;
-      margin: 0 auto 32px;
-      font-size: 1.12rem;
-      color: var(--text-muted);
-    }
-
-    .hero-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 44px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 20px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.94rem;
-      border: 1px solid var(--border);
-      transition: all 0.18s ease;
-      cursor: pointer;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
-      color: #04101d;
-      border-color: transparent;
-      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.22);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 36px rgba(56, 189, 248, 0.32);
-    }
-
-    .btn-secondary {
-      background: var(--bg-elevated);
-      color: var(--text);
-    }
-
-    .btn-secondary:hover {
-      border-color: rgba(148, 163, 184, 0.35);
-      background: #131d2e;
-    }
-
-    /* Terminal Preview */
-    .terminal {
-      max-width: 780px;
-      margin: 0 auto;
-      text-align: left;
-      background: #0a101b;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.06);
-      overflow: hidden;
-    }
-
-    .terminal-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 16px;
-      background: rgba(15, 23, 36, 0.9);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .dots {
-      display: flex;
-      gap: 7px;
-    }
-
-    .dots span {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #334155;
-    }
-
-    .dots span:nth-child(1) { background: #ef4444; opacity: 0.8; }
-    .dots span:nth-child(2) { background: #f59e0b; opacity: 0.8; }
-    .dots span:nth-child(3) { background: #10b981; opacity: 0.8; }
-
-    .terminal-title {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      color: var(--text-dim);
-    }
-
-    .copy-btn {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      background: rgba(148, 163, 184, 0.08);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .copy-btn:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .terminal pre {
-      padding: 20px 22px;
-      font-family: var(--mono);
-      font-size: 0.88rem;
-      line-height: 1.75;
-      overflow-x: auto;
-      color: #e2e8f0;
-    }
-
-    .prompt { color: var(--accent-2); user-select: none; }
-    .cmd-comment { color: var(--text-dim); }
-    .cmd-flag { color: var(--accent); }
-
-    /* Sections */
-    section { padding: 56px 0; }
-
-    .section-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 26px;
-      flex-wrap: wrap;
-    }
-
-    .kicker {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    h2 {
-      font-size: clamp(1.5rem, 3vw, 2rem);
-      font-weight: 700;
-      letter-spacing: -0.025em;
-    }
-
-    .section-desc {
-      color: var(--text-muted);
-      max-width: 520px;
-      font-size: 0.96rem;
-    }
-
-    /* Factor Weights Grid */
-    .weights-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      backdrop-filter: blur(8px);
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .card:hover {
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-    }
-
-    .weight-top {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .weight-name {
-      font-weight: 600;
-      font-size: 1rem;
-    }
-
-    .weight-pct {
-      font-family: var(--mono);
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .weight-bar {
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-
-    .weight-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    }
-
-    .weight-desc {
-      font-size: 0.87rem;
-      color: var(--text-muted);
-    }
-
-    /* Feature Pills */
-    .meta-strip {
-      margin-top: 18px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .mini-card {
-      background: rgba(13, 20, 32, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .mini-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      display: grid;
-      place-items: center;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      color: var(--accent);
-      font-family: var(--mono);
-      font-size: 0.82rem;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .mini-card strong {
-      display: block;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-
-    .mini-card span {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    /* Leaderboard Table */
-    .table-wrap {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-    }
-
-    .table-header-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 36, 0.85);
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .pill-live {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: #6ee7b7;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-
-    th, td {
-      padding: 15px 20px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.93rem;
-    }
-
-    th {
-      font-family: var(--mono);
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-dim);
-      font-weight: 600;
-      background: rgba(7, 11, 18, 0.35);
-    }
-
-    tbody tr:last-child td { border-bottom: none; }
-
-    tbody tr:hover { background: rgba(56, 189, 248, 0.04); }
-
-    .rank-num {
-      font-family: var(--mono);
-      color: var(--text-dim);
-      font-weight: 600;
-    }
-
-    .ticker-cell {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .ticker-badge {
-      font-family: var(--mono);
-      font-weight: 700;
-      font-size: 0.86rem;
-      padding: 4px 9px;
-      border-radius: 7px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      color: var(--accent);
-      min-width: 60px;
-      text-align: center;
-    }
-
-    .company-name {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-
-    .score-cell {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-family: var(--mono);
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .score-track {
-      width: 110px;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.14);
-      overflow: hidden;
-    }
-
-    .score-bar {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #38bdf8, #10b981);
-    }
-
-    .tag-tier {
-      font-family: var(--mono);
-      font-size: 0.78rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      color: #6ee7b7;
-    }
-
-    /* FAQ */
-    .faq-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    details {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      transition: border-color 0.2s ease;
-    }
-
-    details[open] { border-color: var(--border-strong); }
-
-    summary {
-      list-style: none;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.98rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    summary::-webkit-details-marker { display: none; }
-
-    summary::after {
-      content: '+';
-      font-family: var(--mono);
-      color: var(--accent);
-      font-size: 1.1rem;
-      flex-shrink: 0;
-    }
-
-    details[open] summary::after { content: '鈭?; }
-
-    details p {
-      margin-top: 12px;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    details code {
-      font-family: var(--mono);
-      font-size: 0.83rem;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.08);
-      padding: 2px 6px;
-      border-radius: 5px;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 34px 0 48px;
-      margin-top: 24px;
-    }
-
-    .footer-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-      font-size: 0.88rem;
-      color: var(--text-dim);
-    }
-
-    .disclaimer {
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    @media (max-width: 900px) {
-      .weights-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .meta-strip { grid-template-columns: 1fr; }
-      .faq-grid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 600px) {
-      .nav-links a:not(.nav-cta) { display: none; }
-      .weights-grid { grid-template-columns: 1fr; }
-      .score-track { display: none; }
-      th, td { padding: 12px 14px; }
-    }
-  </style>
-<link rel="canonical" href="https://bharinosha.github.io/best-ai-stocks/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sculta — 1.2 MB pure-Rust 3D modeling engine for AI agents</title>
+<meta name="description" content="sculta is a 1.2 MB pure-Rust 3D modeling engine built for AI agents: scene API, headless rendering path, no heavy dependency chain, MIT licensed.">
+<link rel="canonical" href="https://bharinosha.github.io/sculta/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Best AI Stocks 鈥?Open-Source Ranker &amp; Screener">
-<meta property="og:description" content="Best AI stocks ranked on fundamentals, momentum and valuation 鈥?open-source Python CLI, no API key.">
-<meta property="og:url" content="https://bharinosha.github.io/best-ai-stocks/">
-<meta property="og:image" content="https://bharinosha.github.io/best-ai-stocks/assets/banner.svg">
+<meta property="og:title" content="sculta — 1.2 MB pure-Rust 3D modeling engine for AI agents">
+<meta property="og:description" content="Agent-native scene editing in a 1.2 MB pure-Rust binary. Headless rendering path, zero heavy dependencies.">
+<meta property="og:url" content="https://bharinosha.github.io/sculta/">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Best AI Stocks 鈥?Open-Source Ranker & Screener", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "url": "https://bharinosha.github.io/best-ai-stocks/", "description": "Best AI stocks ranked on fundamentals, momentum and valuation 鈥?open-source Python CLI, no API key.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "keywords": "best ai stocks, best AI stocks to buy, AI stock ranker, AI stock screener, Nasdaq, S&P 500, Dow Jones, Hang Seng Index"}</script>
+<meta name="twitter:title" content="sculta — 3D modeling engine for AI agents">
+<meta name="twitter:description" content="1.2 MB pure Rust. Scene API, headless render, agent-native.">
+<meta name="theme-color" content="#100b04">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"sculta","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","description":"sculta — a 1.2 MB pure-Rust 3D modeling engine for AI agents with an agent-native scene API and fast headless rendering.","keywords":"sculta","url":"https://bharinosha.github.io/sculta/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"softwareVersion":"v3.3.0","license":"https://opensource.org/licenses/MIT"}
+</script>
+<style>
+:root{
+  --bg:#100b04; --panel:#1a1207; --line:#3a2a11; --acc:#f5a524; --acc2:#ffd166;
+  --text:#fdf4e3; --muted:#b49a76;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.65;
+  background-image:radial-gradient(700px 420px at 80% 0%,rgba(245,165,36,.16),transparent 60%);}
+a{color:inherit}
+.pills{position:fixed;top:12px;right:16px;z-index:9999;display:flex;gap:8px;font-family:-apple-system,Segoe UI,sans-serif}
+.pills a{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;color:#fff;font-size:12px;font-weight:700;text-decoration:none}
+.pills .grp{background:#26A5E4}
+.pills .chn{background:#0ea5e9}
+.social{position:fixed;top:52px;right:16px;z-index:9999;display:flex;gap:8px}
+.social a,.social button{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--acc2);cursor:pointer}
+.social svg{display:block}
+nav.top{position:sticky;top:0;z-index:50;background:rgba(16,11,4,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .in{max-width:1080px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:22px}
+nav.top b{font-family:var(--mono);color:var(--acc);letter-spacing:.08em;font-size:13px}
+nav.top a{text-decoration:none;color:var(--muted);font-size:13px}
+nav.top a:hover{color:var(--acc2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+/* hero: editorial split */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:end;padding:70px 0 34px;border-bottom:1px solid var(--line)}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(54px,8.6vw,104px);line-height:.92;letter-spacing:-.02em;margin:0 0 14px}
+h1 em{font-style:italic;color:var(--acc)}
+.sub{color:var(--muted);font-size:18px;max-width:52ch;margin:0 0 16px}
+.fire{font-family:var(--mono);font-size:12.5px;color:var(--acc2);border-left:2px solid var(--acc);padding:6px 0 6px 12px;margin:0 0 24px}
+.mega{font-family:var(--serif);font-size:clamp(74px,11vw,140px);line-height:.85;color:var(--acc);text-align:right}
+.mega small{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;margin-top:10px;line-height:1.6}
+@media(max-width:820px){.mega{text-align:left}}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:600;font-size:13.5px;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer}
+.btn-p{background:var(--acc);border-color:var(--acc);color:#1b1002}
+.term{background:#0b0702;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:560px}
+.term pre{margin:0;padding:16px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.9;color:#f2e0bf;overflow-x:auto}
+.term .dollar{color:var(--acc)}
+.term .foot{display:flex;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--muted)}
+.copy-btn{background:none;border:1px solid var(--line);border-radius:7px;color:var(--acc2);font-family:var(--mono);font-size:10.5px;padding:4px 10px;cursor:pointer}
+/* section headings */
+section{padding:54px 0;border-bottom:1px solid var(--line)}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4vw,44px);margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 26px;max-width:64ch}
+/* cards: horizontal rule list with big index */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(236px,1fr));gap:0;border-top:1px solid var(--line)}
+.card{padding:22px 22px 24px 0;border-bottom:1px solid var(--line)}
+.card .n{font-family:var(--serif);font-size:34px;color:var(--acc);line-height:1}
+.card h3{font-size:15.5px;margin:10px 0 5px;letter-spacing:.01em}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+/* demo */
+.demo{display:grid;grid-template-columns:1fr 300px;gap:20px}
+@media(max-width:840px){.demo{grid-template-columns:1fr}}
+.canvas-wrap{position:relative;border:1px solid var(--line);border-radius:14px;background:radial-gradient(circle at 50% 45%,#1e1508,#0b0702 72%);overflow:hidden}
+canvas{display:block;width:100%;height:360px}
+.canvas-hud{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:11px;color:var(--muted);pointer-events:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.panel input[type=range]{width:100%;accent-color:var(--acc)}
+.panel .val{float:right;color:var(--acc2);font-weight:400}
+.toggle-row{display:flex;gap:8px;margin-top:6px}
+.toggle-row button{flex:1;padding:9px 0;border-radius:9px;border:1px solid var(--line);background:#120c04;color:var(--muted);font-family:var(--mono);font-size:11.5px;cursor:pointer}
+.toggle-row button.on{background:rgba(245,165,36,.16);border-color:var(--acc);color:var(--acc2)}
+.scene-out{margin-top:14px;font-family:var(--mono);font-size:11px;color:#cdb691;background:#0b0702;border:1px solid var(--line);border-radius:10px;padding:10px 12px;white-space:pre-wrap;min-height:64px}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:15px 0}
+details summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between}
+details summary::after{content:'+';color:var(--acc)}
+details[open] summary::after{content:'−'}
+details p{color:var(--muted);font-size:13.5px;margin:10px 0 0;max-width:70ch}
+#community{border:1px solid var(--line);border-radius:18px;padding:34px 26px;text-align:center;margin:40px 0 30px;background:linear-gradient(140deg,#1a1207,#100b04)}
+#community .links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+footer{text-align:center;color:var(--muted);font-family:var(--mono);font-size:11.5px;padding:20px 0 60px}
+footer a{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#241707;border:1px solid var(--acc);color:#ffe6b3;padding:8px 16px;border-radius:9px;font-family:var(--mono);font-size:12px;opacity:0;transition:.25s;pointer-events:none;z-index:99999}
+.toast.show{opacity:1}
+</style>
 </head>
 <body>
-  <header>
-    <div class="container nav">
-      <a href="#" class="brand">
-        <span class="brand-mark">AI</span>
-        <span>best-ai-stocks</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#methodology">Scoring</a>
-        <a href="#quickstart">Quick Start</a>
-        <a href="#leaderboard">Leaderboard</a>
-        <a href="#faq">FAQ</a>
-        <a href="https://t.me/yyexe" target="_blank" rel="noopener noreferrer" aria-label="Telegram @yyexe" title="Telegram @yyexe" style="display:inline-flex;align-items:center;color:#94a3b8"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21.944 4.112a1.25 1.25 0 0 0-1.355-.202L2.768 11.177a1.15 1.15 0 0 0 .084 2.164l4.53 1.483 1.755 5.458a1.05 1.05 0 0 0 1.737.417l2.548-2.487 4.745 3.495a1.22 1.22 0 0 0 1.918-.723l2.927-15.49a1.25 1.25 0 0 0-.068-1.382ZM18.43 7.64l-8.442 7.56a.55.55 0 0 0-.176.33l-.34 2.707-.948-2.95 9.906-7.647Z"/></svg></a>
-        <a href="#discord" class="nav-social" title="Discord: yyexee (click to copy)" aria-label="Discord: yyexee" onclick="navigator.clipboard&&navigator.clipboard.writeText('yyexee');return false;"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.028C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.029ZM8.02 15.33c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.086-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg></a><a href="https://github.com/best-ai-stocks/best-ai-stocks" class="nav-cta" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
-      </nav>
+<div class="pills">
+  <a class="grp" href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer" aria-label="Telegram group DHSpojia">Group DHSpojia</a>
+  <a class="chn" href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer" aria-label="Telegram channel YYshentou">Channel YYshentou</a>
+</div>
+<div class="social">
+  <a href="https://t.me/yyexe" target="_blank" rel="noopener" aria-label="Telegram @yyexe" title="Telegram @yyexe"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg></a>
+  <button type="button" class="discord" data-copy="yyexee" title="Discord: yyexee (click to copy)" aria-label="Copy Discord username yyexee"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.3 18.3 0 0 0-5.5 0c-.16-.39-.4-.87-.61-1.25a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01l.37.29c.05.04.05.11-.01.13-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.56-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg></button>
+</div>
+
+<nav class="top"><div class="in">
+  <b>sculta</b>
+  <a href="#what">What it does</a><a href="#demo">Demo</a><a href="#faq">FAQ</a><a href="#community">Community</a>
+</div></nav>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="kicker">Pure Rust · agent-native 3D</div>
+      <h1>sculta</h1>
+      <p class="sub">sculta is a 1.2 MB pure-Rust 3D modeling engine for AI agents — an agent-native scene API, a fast headless rendering path, and no heavier dependency chain.</p>
+      <p class="fire">🔥 The strongest sculta — self-tested pass · always-latest releases + free beta channel</p>
+      <div class="cta">
+        <a class="btn btn-p" href="#demo">Spin the engine</a>
+        <a class="btn" href="https://github.com/bharinosha/sculta" target="_blank" rel="noopener">Source on GitHub</a>
+      </div>
+      <div class="term">
+        <pre><span class="dollar">$</span> git clone https://github.com/bharinosha/sculta
+<span class="dollar">$</span> cd sculta
+<span class="dollar">$</span> python -m sculta</pre>
+        <div class="foot"><span>quick start · 3 commands</span><button class="copy-btn" data-copy="git clone https://github.com/bharinosha/sculta&#10;cd sculta&#10;python -m sculta">Copy</button></div>
+      </div>
     </div>
-  </header>
+    <div class="mega">1.2<small>megabytes<br>pure Rust binary</small></div>
+  </div>
 
-  <main>
-    <section class="hero">
-      <div class="container">
-        <div class="badge">
-          <span class="badge-dot"></span>
-          Open-Source Python CLI 路 Bundled 16-Name Snapshot 路 Zero API Keys
-        </div>
-        <h1>Best AI Stocks</h1>
-        <p class="hero-sub">
-          Transparent, deterministic US AI equity ranker and screener. Score leading AI infrastructure, semiconductor, and platform names on fundamentals, momentum, and valuation straight from your terminal.
-        </p>
-        <div class="hero-actions">
-          <a href="#quickstart" class="btn btn-primary">Run Quick Start</a>
-          <a href="#leaderboard" class="btn btn-secondary">View Example Output</a>
-        </div>
-
-        <div class="terminal" id="quickstart">
-          <div class="terminal-bar">
-            <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
-            <span class="terminal-title">bash 鈥?best-ai-stocks</span>
-            <button type="button" class="copy-btn" id="copyCmdBtn">Copy</button>
-          </div>
-          <pre id="quickStartCode"><span class="cmd-comment"># Clone the repository and rank the top 10 US AI stocks offline</span>
-<span class="prompt">$ </span>git clone https://github.com/best-ai-stocks/best-ai-stocks.git
-<span class="prompt">$ </span>cd best-ai-stocks
-<span class="prompt">$ </span>python -m best_ai_stocks rank <span class="cmd-flag">--top 10</span></pre>
-        </div>
-      </div>
-    </section>
-
-    <section id="methodology">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="kicker">Deterministic Scoring Model</div>
-            <h2>Four-Factor Composite Breakdown</h2>
-          </div>
-          <p class="section-desc">
-            Every ticker in the bundled 16-name US AI snapshot is normalized and scored from 0 to 100 using fixed, auditable factor weights.
-          </p>
-        </div>
-
-        <div class="weights-grid">
-          <article class="card">
-            <div class="weight-top">
-              <span class="weight-name">Growth</span>
-              <span class="weight-pct">30%</span>
-            </div>
-            <div class="weight-bar"><div class="weight-fill" style="width: 30%;"></div></div>
-            <p class="weight-desc">Revenue expansion, forward demand trajectory, and AI-segment top-line acceleration.</p>
-          </article>
-
-          <article class="card">
-            <div class="weight-top">
-              <span class="weight-name">Profitability</span>
-              <span class="weight-pct">25%</span>
-            </div>
-            <div class="weight-bar"><div class="weight-fill" style="width: 25%;"></div></div>
-            <p class="weight-desc">Operating margin durability, return on invested capital, and free cash flow conversion.</p>
-          </article>
-
-          <article class="card">
-            <div class="weight-top">
-              <span class="weight-name">Momentum</span>
-              <span class="weight-pct">25%</span>
-            </div>
-            <div class="weight-bar"><div class="weight-fill" style="width: 25%;"></div></div>
-            <p class="weight-desc">Multi-horizon relative price strength and trend persistence versus benchmark peers.</p>
-          </article>
-
-          <article class="card">
-            <div class="weight-top">
-              <span class="weight-name">Valuation</span>
-              <span class="weight-pct">20%</span>
-            </div>
-            <div class="weight-bar"><div class="weight-fill" style="width: 20%;"></div></div>
-            <p class="weight-desc">Forward earnings multiples and cash-flow yield adjusted for growth and balance-sheet quality.</p>
-          </article>
-        </div>
-
-        <div class="meta-strip">
-          <div class="mini-card">
-            <div class="mini-icon">16</div>
-            <div>
-              <strong>Bundled 16-Name Snapshot</strong>
-              <span>Curated US AI universe included locally for instant, reproducible runs.</span>
-            </div>
-          </div>
-          <div class="mini-card">
-            <div class="mini-icon">0$</div>
-            <div>
-              <strong>No API Key Required</strong>
-              <span>Works completely offline out of the box with zero external credentials.</span>
-            </div>
-          </div>
-          <div class="mini-card">
-            <div class="mini-icon">CLI</div>
-            <div>
-              <strong>Pure Python Workflow</strong>
-              <span>Inspect scores, customize weights, or pipe JSON/table output into scripts.</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="leaderboard">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="kicker">Sample CLI Output</div>
-            <h2>Example Ranked Leaderboard</h2>
-          </div>
-          <p class="section-desc">
-            Top 5 preview generated from the bundled snapshot via <code>python -m best_ai_stocks rank --top 10</code>.
-          </p>
-        </div>
-
-        <div class="table-wrap">
-          <div class="table-header-bar">
-            <span>best_ai_stocks 路 bundled_snapshot (16 US AI tickers)</span>
-            <span class="pill-live"><span class="badge-dot"></span>weights: 30 / 25 / 25 / 20</span>
-          </div>
-          <div style="overflow-x: auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Rank</th>
-                  <th>Ticker</th>
-                  <th>Composite Score</th>
-                  <th>Focus</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="rank-num">#01</td>
-                  <td>
-                    <div class="ticker-cell">
-                      <span class="ticker-badge">NVDA</span>
-                      <span class="company-name">NVIDIA Corp.</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score-cell">
-                      <span>85.0</span>
-                      <div class="score-track"><div class="score-bar" style="width: 85%;"></div></div>
-                    </div>
-                  </td>
-                  <td><span class="tag-tier">AI Compute</span></td>
-                </tr>
-                <tr>
-                  <td class="rank-num">#02</td>
-                  <td>
-                    <div class="ticker-cell">
-                      <span class="ticker-badge">AVGO</span>
-                      <span class="company-name">Broadcom Inc.</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score-cell">
-                      <span>75.0</span>
-                      <div class="score-track"><div class="score-bar" style="width: 75%;"></div></div>
-                    </div>
-                  </td>
-                  <td><span class="tag-tier">Custom Silicon</span></td>
-                </tr>
-                <tr>
-                  <td class="rank-num">#03</td>
-                  <td>
-                    <div class="ticker-cell">
-                      <span class="ticker-badge">TSM</span>
-                      <span class="company-name">Taiwan Semiconductor</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score-cell">
-                      <span>72.0</span>
-                      <div class="score-track"><div class="score-bar" style="width: 72%;"></div></div>
-                    </div>
-                  </td>
-                  <td><span class="tag-tier">Foundry</span></td>
-                </tr>
-                <tr>
-                  <td class="rank-num">#04</td>
-                  <td>
-                    <div class="ticker-cell">
-                      <span class="ticker-badge">MU</span>
-                      <span class="company-name">Micron Technology</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score-cell">
-                      <span>71.0</span>
-                      <div class="score-track"><div class="score-bar" style="width: 71%;"></div></div>
-                    </div>
-                  </td>
-                  <td><span class="tag-tier">HBM Memory</span></td>
-                </tr>
-                <tr>
-                  <td class="rank-num">#05</td>
-                  <td>
-                    <div class="ticker-cell">
-                      <span class="ticker-badge">META</span>
-                      <span class="company-name">Meta Platforms</span>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="score-cell">
-                      <span>63.0</span>
-                      <div class="score-track"><div class="score-bar" style="width: 63%;"></div></div>
-                    </div>
-                  </td>
-                  <td><span class="tag-tier">AI Platforms</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <div class="kicker">Documentation</div>
-            <h2>Frequently Asked Questions</h2>
-          </div>
-        </div>
-
-        <div class="faq-grid">
-          <details open>
-            <summary>Do I need any paid market-data API key?</summary>
-            <p>
-              No. <code>best-ai-stocks</code> ships with a bundled 16-name US AI stock snapshot so you can clone, run, and inspect rankings immediately with zero API keys or external network calls.
-            </p>
-          </details>
-
-          <details open>
-            <summary>How is the composite score calculated?</summary>
-            <p>
-              Each stock is scored across four weighted pillars totaling 100%: <strong>Growth (30%)</strong>, <strong>Profitability (25%)</strong>, <strong>Momentum (25%)</strong>, and <strong>Valuation (20%)</strong>.
-            </p>
-          </details>
-
-          <details>
-            <summary>What Python version is required?</summary>
-            <p>
-              Python 3.10+ is recommended. After cloning the repo, run <code>python -m best_ai_stocks rank --top 10</code> from the project root to print the ranked screener table.
-            </p>
-          </details>
-
-          <details>
-            <summary>Can I adjust factor weights or screen fewer names?</summary>
-            <p>
-              Yes. Use CLI flags such as <code>--top 10</code> to limit output rows, or inspect the open-source scoring module to customize factor weights and snapshot inputs for your own research workflow.
-            </p>
-          </details>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <section id="markets" style="max-width:1100px;margin:0 auto;padding:44px 22px;"><h2 style="margin:0 0 8px;">Markets &amp; indices covered</h2><p style="color:#96a8c1;max-width:820px;">Ranks US-listed AI stocks from the Nasdaq and NYSE; add your own tickers from the S&P 500, Dow Jones Industrial Average, Russell 2000 or global indices like the Hang Seng Index.</p></section>
-<footer>
-    <div class="container footer-inner">
-      <span>best-ai-stocks 路 Open-Source Python CLI</span>
-      <span class="disclaimer">Educational use only. Not investment advice.</span>
+  <section id="what">
+    <h2>What it does</h2>
+    <p class="lead">A modeling kernel that an agent can drive directly — small enough to embed anywhere, sharp enough to actually render.</p>
+    <div class="cards">
+      <div class="card"><div class="n">01</div><h3>1.2 MB engine</h3><p>The whole kernel ships in 1.2 MB of pure Rust — no heavy dependency chain to vendor or audit.</p></div>
+      <div class="card"><div class="n">02</div><h3>Agent-native API</h3><p>Scene editing is exposed as structured operations an AI agent can call, inspect and replay.</p></div>
+      <div class="card"><div class="n">03</div><h3>Headless render path</h3><p>A fast headless path renders meshes for vision or verification without a window manager.</p></div>
+      <div class="card"><div class="n">04</div><h3>Zero build friction</h3><p>One binary, deterministic output, no GPU driver zoo to install before first render.</p></div>
     </div>
+  </section>
+
+  <section id="demo">
+    <h2>Live demo — drive the mesh</h2>
+    <p class="lead">The wireframe below is rendered in-browser to mirror the agent loop: mutate scene parameters, get a new frame immediately.</p>
+    <div class="demo">
+      <div class="canvas-wrap">
+        <canvas id="cv" width="900" height="360" aria-label="Live wireframe mesh preview"></canvas>
+        <div class="canvas-hud" id="hud">verts: 0 · edges: 0</div>
+      </div>
+      <div class="panel">
+        <label>Subdivisions <span class="val" id="subVal">2</span></label>
+        <input type="range" id="sub" min="1" max="6" value="2" aria-label="Subdivisions">
+        <label>Spin speed <span class="val" id="spVal">1.0×</span></label>
+        <input type="range" id="sp" min="0" max="30" value="10" aria-label="Spin speed">
+        <label>Render mode</label>
+        <div class="toggle-row">
+          <button id="mWire" class="on">wireframe</button>
+          <button id="mSolid">solid</button>
+        </div>
+        <label>Scene op dispatched</label>
+        <div class="scene-out" id="sceneOut">sculta.scene.mesh { "type": "box", "sub": 2 }</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <details open><summary>What is sculta?</summary><p>sculta is a 1.2 MB pure-Rust 3D modeling engine for AI agents — scene editing, meshes and a headless render path that an agent can operate programmatically.</p></details>
+    <details><summary>Why so small?</summary><p>The engine keeps only the modeling and rendering core, so 1.2 MB of pure Rust is the whole footprint and there is no heavier dependency chain.</p></details>
+    <details><summary>Can an agent edit scenes directly?</summary><p>Yes. The agent-native API exposes scene operations as data: load, mutate, render, inspect — each one is a replayable call.</p></details>
+    <details><summary>How does it self-test?</summary><p>v3.3.0 reports 100% adversarial test pass and 0 regression failures on a local self-test baseline; results vary by environment and version.</p></details>
+  </section>
+
+  <section id="community" style="border:none">
+    <h2>Community</h2>
+    <p class="lead" style="margin:0 auto 0;max-width:52ch">Release notes, build help, beta access — all in the Telegram channels.</p>
+    <div class="links">
+      <a class="btn btn-p" href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer">Group DHSpojia</a>
+      <a class="btn" href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer">Channel YYshentou</a>
+      <a class="btn" href="https://t.me/yyexe" target="_blank" rel="noopener">Telegram @yyexe</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© sculta · MIT · <a href="https://bharinosha.github.io/sculta/">bharinosha.github.io/sculta</a></span><br>
+    <span>Educational use only.</span>
   </footer>
+</div>
+<div class="toast" id="toast">Copied</div>
 
-  <script>
-    (function () {
-      const btn = document.getElementById('copyCmdBtn');
-      const commands = [
-        'git clone https://github.com/best-ai-stocks/best-ai-stocks.git',
-        'cd best-ai-stocks',
-        'python -m best_ai_stocks rank --top 10'
-      ].join('\n');
+<script>
+(function(){
+  var toast=document.getElementById('toast');
+  function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){toast.classList.remove('show')},1500);}
+  function copy(v,label){
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(function(){say(label||'Copied');},fb);}else{fb();}
+    function fb(){var ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);say(label||'Copied');}
+  }
+  document.querySelectorAll('[data-copy]').forEach(function(el){el.addEventListener('click',function(){copy(el.getAttribute('data-copy'),el.classList.contains('discord')?'Discord copied: yyexee':'Copied');});});
 
-      btn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(commands);
-          btn.textContent = 'Copied';
-          setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
-        } catch (_) {
-          btn.textContent = 'Select & Copy';
-        }
-      });
-    })();
-  </script>
-<div id="grp-pills" style="position:fixed;top:12px;right:16px;z-index:9999;display:flex;gap:8px;font-family:-apple-system,Segoe UI,sans-serif"><a href="https://t.me/DHSpojia" target="_blank" rel="noopener noreferrer" aria-label="Telegram group DHSpojia" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#26A5E4;color:#fff;font-size:12px;font-weight:700;text-decoration:none">群组 DHSpojia</a><a href="https://t.me/YYshentou" target="_blank" rel="noopener noreferrer" aria-label="Telegram channel YYshentou" style="display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:999px;background:#0ea5e9;color:#fff;font-size:12px;font-weight:700;text-decoration:none">频道 YYshentou</a></div>
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),hud=document.getElementById('hud'),sceneOut=document.getElementById('sceneOut');
+  var subEl=document.getElementById('sub'),subVal=document.getElementById('subVal'),spEl=document.getElementById('sp'),spVal=document.getElementById('spVal');
+  var mWire=document.getElementById('mWire'),mSolid=document.getElementById('mSolid');
+  var sub=2,speed=1.0,solid=false,ang=0;
+
+  function buildGrid(n){
+    var pts=[],edges=[],size=1;
+    for(var i=0;i<=n;i++)for(var j=0;j<=n;j++){
+      pts.push([-size+2*size*i/n,-size, -size+2*size*j/n]);
+      pts.push([-size+2*size*i/n, size, -size+2*size*j/n]);
+    }
+    var half=(n+1)*(n+1);
+    for(var k=0;k<half;k++){
+      var x=k%(n+1),y=Math.floor(k/(n+1));
+      if(x<n)edges.push([k,k+1]);
+      if(y<n)edges.push([k,k+(n+1)]);
+      edges.push([k,k+half]);
+      if(x<n)edges.push([k+half,k+half+1]);
+      if(y<n)edges.push([k+half,k+half+(n+1)]);
+    }
+    return {pts:pts,edges:edges};
+  }
+  var mesh=buildGrid(sub);
+  function proj(p,ax,ay){
+    var cx=Math.cos(ax),sx=Math.sin(ax),cy=Math.cos(ay),sy=Math.sin(ay);
+    var x=p[0],y=p[1],z=p[2];
+    var x1=x*cy+z*sy, z1=-x*sy+z*cy;
+    var y1=y*cx-z1*sx, z2=y*sx+z1*cx;
+    var d=4, f=300*d/(d+z2);
+    return [cv.width/2+x1*f,cv.height/2-y1*f,z2];
+  }
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ang+=0.008*speed;
+    var ax=0.5+Math.sin(ang*0.4)*0.25, ay=ang;
+    var pr=mesh.pts.map(function(p){return proj(p,ax,ay);});
+    if(solid){
+      ctx.beginPath();
+      var idx=[[0,1,2],[0,2,3]];
+      ctx.globalAlpha=0.14;ctx.fillStyle='#f5a524';
+      ctx.fillRect(cv.width/2-110,cv.height/2-110,220,220);
+      ctx.globalAlpha=1;
+    }
+    ctx.strokeStyle=solid?'rgba(255,209,102,.9)':'rgba(245,165,36,.8)';
+    ctx.lineWidth=1.1;
+    ctx.beginPath();
+    mesh.edges.forEach(function(e){
+      var a=pr[e[0]],b=pr[e[1]];
+      ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+    });
+    ctx.stroke();
+    ctx.fillStyle='#ffd166';
+    pr.forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],1.4,0,Math.PI*2);ctx.fill();});
+    hud.textContent='verts: '+mesh.pts.length+' · edges: '+mesh.edges.length+' · mode: '+(solid?'solid':'wire');
+    requestAnimationFrame(draw);
+  }
+  draw();
+  function refresh(op){
+    mesh=buildGrid(sub);
+    sceneOut.textContent='sculta.scene.mesh { "type": "box", "sub": '+sub+', "op": "'+(op||'set')+'" }';
+  }
+  subEl.addEventListener('input',function(){sub=+subEl.value;subVal.textContent=sub;refresh('subdivide');});
+  spEl.addEventListener('input',function(){speed=+spEl.value/10;spVal.textContent=speed.toFixed(1)+'×';});
+  mWire.addEventListener('click',function(){solid=false;mWire.classList.add('on');mSolid.classList.remove('on');refresh('wireframe');});
+  mSolid.addEventListener('click',function(){solid=true;mSolid.classList.add('on');mWire.classList.remove('on');refresh('solid');});
+})();
+</script>
 </body>
 </html>

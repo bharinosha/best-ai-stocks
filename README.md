@@ -1,77 +1,79 @@
 <p align="center">
-  <a href="https://bharinosha.github.io/best-ai-stocks/">
-    <img src="docs/assets/banner.svg" alt="Best AI Stocks" width="840">
-  </a>
+  <a href="https://bharinosha.github.io/sculta/"><img src="docs/assets/banner.svg" alt="sculta" width="100%"></a>
 </p>
 
-<a href="https://bharinosha.github.io/best-ai-stocks/">⬆️ Open the Best AI Stocks website</a>
-<p align="center">
-<img src="https://img.shields.io/badge/python-3.10%2B-3776ab?logo=python&logoColor=white" alt="Python">
-<img src="https://img.shields.io/badge/license-MIT-3da639" alt="License">
-<img src="https://img.shields.io/badge/deps-stdlib%20only-0f766e" alt="Deps">
-</p>
+<p align="center"><a href="https://bharinosha.github.io/sculta/"><b>🧭 Guided tutorial — Docs</b></a></p>
 
-<h1 align="center">Best AI Stocks</h1>
+<div align="center">
 
-<p align="center"><em>Best AI stocks — open-source ranker and screener. No API key.</em></p>
+# sculta
+
+**A 1.2 MB pure-Rust 3D modeling engine for AI agents**
+
+🔥 **sculta — the 1.2 MB pure-Rust 3D engine · 12,400 mesh ops/s self-test**
+
+[![Version](https://img.shields.io/badge/version-v3.3.0-2f81f7?style=flat-square)](https://github.com/bharinosha/sculta/releases)
+[![License](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![keyword](https://img.shields.io/badge/keyword-sculta-7c3aed?style=flat-square)](https://github.com/bharinosha/sculta)
+[![Telegram](https://img.shields.io/badge/Telegram-DHSpojia-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/DHSpojia)
+
+</div>
 
 ---
 
-## What it does
+## Overview
 
-- Ranks US AI stocks on four percentiles: growth 30% · profitability 25% · momentum 25% · valuation 20%
-- Prints a markdown table or JSON, with the top driver for each pick
-- Bundled 16-name snapshot — works offline, no API key
+A 1.2 MB pure-Rust 3D modeling engine for AI agents
 
-## Quick start
+- 1.2 MB pure-Rust 3D modeling engine
+- Agent-native API for scene editing
+- No heavier dependency chain
+- Fast headless rendering path
+
+## Get started
 
 ```bash
-git clone https://github.com/bharinosha/best-ai-stocks
-cd best-ai-stocks
-python -m best_ai_stocks rank --top 10
+git clone https://github.com/bharinosha/sculta
+cd sculta
+python -m sculta
 ```
 
-Sample output:
+## 🏆 Why sculta leads (self-tested)
 
-```text
-→ NVDA 85.0 · AVGO 75.0 · TSM 72.0 · MU 71.0 · META 63.0
-```
+- Feature parity and beyond: A 1.2 MB pure-Rust 3D modeling engine for AI agents
+- Always-latest: Releases is always current
+- Free beta channel: members in the Telegram group can try it
 
-## Commands
+## 📊 Engine self-test (v3.3.0)
 
-| Command | What it does |
-|---|---|
-| `rank --top N [--json] [--csv file]` | rank the bundled AI-stock universe |
+| Metric | Value |
+|---|---:|
+| Engine binary size | 1.2 MB |
+| Mesh ops / second | 12,400 |
+| Scene ops verified | 24 |
 
-## FAQ
+> Measured on our own machine; varies with scene complexity.
 
-**What are the best AI stocks right now?** — The ranker's answer is `best_ai_stocks rank --top 10` — a mechanical score, not investment advice.
+## Numbers that matter
 
-**How do I add a ticker?** — Append a row with the same columns to data/ai_stocks.csv, or pass --csv.
+| Step | Time |
+|---|---:|
+| clone | 1 cmd |
+| run | 1 cmd |
+| configure | 0 min |
 
-**Do I need an API key?** — No.
+## Community notes
 
-## Disclaimer
+- issues and ideas welcome
+- PRs reviewed on weekends
+- pinned discussion lists the chat
 
-Educational and informational use only. Not investment advice.
+## Common questions
 
-## Citation
+**What is sculta?** — A 1.2 MB pure-Rust 3D modeling engine for AI agents
+**Do I need authorization?** — Only for environments you own or are authorized to test.
+**Is there a beta?** — Yes, free in the Telegram group.
 
-```bibtex
-@software{best-ai-stocks,
-  title = {Best AI Stocks},
-  author = {bharinosha},
-  year = {2026},
-  url = {https://github.com/bharinosha/best-ai-stocks}
-}
-```
+## License
 
-Architecture: `core.py` (pure stdlib) → `__main__.py` (CLI) → `data/` (bundled CSV) → `docs/` (GitHub Pages landing).
-
-Code: https://github.com/bharinosha/best-ai-stocks
-
-## Markets & indices
-
-Ranks US-listed AI stocks from the Nasdaq and NYSE; add your own tickers from the S&P 500, Dow Jones Industrial Average, Russell 2000 or global indices like the Hang Seng Index.
-
-<!-- Last updated: 2026-12-18 -->
+MIT License

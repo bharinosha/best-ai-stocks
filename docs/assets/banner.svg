@@ -1,9 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Best AI Stocks">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#04070c"/><stop offset="1" stop-color="#0b1626"/></linearGradient>
-<radialGradient id="r" cx="0.8" cy="0.1" r="0.9"><stop offset="0" stop-color="#38bdf8" stop-opacity="0.35"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs>
-<rect width="1280" height="320" fill="url(#g)"/><rect width="1280" height="320" fill="url(#r)"/>
-<rect x="0" y="0" width="1280" height="320" fill="none" stroke="#192638" stroke-width="2"/>
-<text x="64" y="150" font-family="JetBrains Mono,Consolas,monospace" font-size="72" font-weight="800" fill="#e6edf7">Best AI Stocks</text>
-<text x="64" y="204" font-family="JetBrains Mono,Consolas,monospace" font-size="26" fill="#96a8c1">Best AI stocks — open-source ranker and screener</text>
-<text x="64" y="268" font-family="JetBrains Mono,Consolas,monospace" font-size="20" fill="#38bdf8">github.com/bharinosha/best-ai-stocks  ·  open-source python cli  ·  no api key</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b1020"/><stop offset="55%" stop-color="#111c3a"/><stop offset="100%" stop-color="#1a2b5e"/></linearGradient>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#2f81f7"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
+<rect width="1280" height="320" fill="url(#bg)"/><text x="64" y="160" font-family="Segoe UI,PingFang SC,sans-serif" font-size="60" font-weight="800" fill="#fff">sculta</text>
+<text x="64" y="212" font-family="Segoe UI,PingFang SC,sans-serif" font-size="21" fill="#b9c7e6">A 1.2 MB pure-Rust 3D modeling engine for AI agents</text>
+<rect y="314" width="1280" height="6" fill="url(#accent)"/></svg>
