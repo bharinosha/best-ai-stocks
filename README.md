@@ -43,6 +43,12 @@ Sample output:
 |---|---|
 | `rank --top N [--json] [--csv file]` | rank the bundled AI-stock universe |
 
+## Tests
+
+```bash
+python -m unittest discover -v
+```
+
 ## FAQ
 
 **What are the best AI stocks right now?** — The ranker's answer is `best_ai_stocks rank --top 10` — a mechanical score, not investment advice.
