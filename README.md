@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://bharinosha.github.io/sculta/"><img src="docs/assets/banner.svg" alt="sculta" width="100%"></a>
+  <a href="https://bharinosha.github.io/sculta/"><img src="https://github.com/bharinosha/sculta/raw/main/docs/assets/banner.svg" alt="sculta" width="100%"></a>
 </p>
 
 <p align="center"><a href="https://bharinosha.github.io/sculta/"><b>🧭 Guided tutorial — Docs</b></a></p>
